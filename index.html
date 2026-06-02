@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IML Playoff Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E53935;--red2:#FF5252;--rd:#B71C1C;
+  --bg:#121212;--s1:#1A1A1A;--s2:#222;--s3:#2A2A2A;--s4:#333;
+  --bd:rgba(255,255,255,0.08);--bd2:rgba(255,255,255,0.13);
+  --tx:#EFEFEF;--muted:#777;
+  --green:#00E676;--gdim:rgba(0,230,118,0.13);
+  --blue:#42A5F5;--bdim:rgba(66,165,245,0.13);
+  --yellow:#FFD600;--ydim:rgba(255,214,0,0.13);
+  --orange:#FF8F00;--odim:rgba(255,143,0,0.13);
+  --gold:#FFD700;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--tx);font-family:'Barlow',sans-serif;font-size:14px;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+button{cursor:pointer;}
+
+/* NAV */
+nav{background:var(--s1);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:200;}
+.nav-inner{max-width:1300px;margin:0 auto;padding:0 14px;height:54px;display:flex;align-items:center;gap:0;}
+.brand{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;letter-spacing:.04em;margin-right:24px;white-space:nowrap;}
+.brand span{color:var(--red);}
+.nav-tabs{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.nav-tab{background:none;border:none;color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:0 14px;height:54px;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;}
+.nav-tab:hover{color:var(--tx);}
+.nav-tab.active{color:var(--red);border-bottom-color:var(--red);}
+.nav-end{margin-left:auto;display:flex;gap:8px;align-items:center;flex-shrink:0;}
+.btn-sm{background:transparent;border:1px solid var(--bd2);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:4px;transition:all .15s;}
+.btn-sm:hover{border-color:var(--red);color:var(--red);}
+.btn-danger{border-color:rgba(229,57,53,.4);color:var(--red);}
+.btn-danger:hover{background:var(--red);color:#fff;border-color:var(--red);}
+
+/* PAGE */
+.page{display:none;max-width:1300px;margin:0 auto;padding:20px 14px 60px;}
+.page.active{display:block;}
+
+/* SECTION HEADER */
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.sh-title{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);}
+.sh-line{flex:1;height:1px;background:var(--bd);}
+.sh-sub{font-size:11px;color:var(--muted);font-family:'Barlow Condensed',sans-serif;letter-spacing:.06em;}
+
+/* CARDS ROW */
+.cards-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:24px;}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:14px 16px;}
+.card-label{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+.card-val{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:1;}
+.card-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+
+/* STANDINGS */
+.standings-wrap{background:var(--s1);border:1px solid var(--bd);border-radius:10px;overflow:hidden;margin-bottom:26px;}
+.standings-wrap::before{content:'';display:block;height:3px;background:linear-gradient(90deg,var(--red),transparent);}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--s2);border-bottom:1px solid var(--bd2);}
+th{padding:9px 10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;white-space:nowrap;}
+th:nth-child(2){text-align:left;}
+tbody tr{border-bottom:1px solid var(--bd);transition:background .1s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:rgba(255,255,255,.02);}
+td{padding:9px 10px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:500;white-space:nowrap;}
+td:nth-child(2){text-align:left;}
+.rk{font-weight:700;font-size:14px;color:var(--muted);width:24px;display:inline-block;text-align:center;}
+.rk-1{color:var(--gold);}
+.rk-2{color:#C0C0C0;}
+.rk-3{color:#CD7F32;}
+.tc{display:flex;align-items:center;gap:8px;}
+.tlogo{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:9px;flex-shrink:0;}
+.tname{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;}
+.pts{font-weight:700;font-size:16px;color:#fff;}
+.cg{color:var(--green);font-weight:600;}
+.cr{color:var(--red2);font-weight:600;}
+.cb{color:var(--blue);}
+.co{color:#EF9A9A;}
+.cn{color:var(--muted);}
+.ngw-p{color:var(--green);font-weight:700;}
+.ngw-n{color:var(--red2);font-weight:700;}
+.ngw-0{color:var(--muted);}
+
+/* STATUS BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:3px;white-space:nowrap;}
+.b-ub{background:var(--gdim);color:var(--green);border:1px solid rgba(0,230,118,.2);}
+.b-lb{background:var(--bdim);color:var(--blue);border:1px solid rgba(66,165,245,.2);}
+.b-pr{background:var(--ydim);color:var(--yellow);border:1px solid rgba(255,214,0,.2);}
+.b-el{background:rgba(229,57,53,.12);color:var(--red2);border:1px solid rgba(229,57,53,.2);}
+
+/* ZONE DIVIDERS */
+.zd-ub td{border-top:2px solid rgba(0,230,118,.3)!important;}
+.zd-lb td{border-top:2px solid rgba(66,165,245,.25)!important;}
+.zd-el td{border-top:2px solid rgba(229,57,53,.25)!important;}
+
+/* STREAK */
+.streak{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;}
+.streak-w{color:var(--green);}
+.streak-l{color:var(--red2);}
+
+/* FORM DOTS */
+.form{display:flex;gap:2px;align-items:center;justify-content:center;}
+.fd{width:14px;height:14px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;}
+.fd-w{background:rgba(0,230,118,.2);color:var(--green);}
+.fd-l{background:rgba(229,57,53,.2);color:var(--red2);}
+.fd-e{background:var(--s3);color:var(--muted);}
+
+/* ZONE LEGEND */
+.zone-legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px;padding:10px 14px;background:var(--s1);border:1px solid var(--bd);border-radius:8px;}
+.zl-item{display:flex;align-items:center;gap:6px;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.06em;}
+.zl-dot{width:8px;height:8px;border-radius:2px;}
+
+/* WEEK TABS */
+.wtabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none;padding-bottom:2px;}
+.wtabs::-webkit-scrollbar{display:none;}
+.wtab{background:var(--s2);border:1px solid var(--bd);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:.06em;padding:6px 14px;border-radius:18px;transition:all .15s;white-space:nowrap;flex-shrink:0;}
+.wtab:hover{border-color:var(--red);color:var(--tx);}
+.wtab.active{background:var(--red);border-color:var(--red);color:#fff;}
+.week-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.wm-info{font-family:'Barlow Condensed',sans-serif;font-size:12px;color:var(--muted);letter-spacing:.06em;}
+.wm-prog{font-family:'Barlow Condensed',sans-serif;font-size:12px;color:var(--muted);}
+.wm-prog b{color:var(--red);}
+
+/* MATCHDAY */
+.md-group{margin-bottom:20px;}
+.md-label{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:var(--s2);border:1px solid var(--bd);padding:5px 10px;border-radius:5px;display:inline-block;margin-bottom:10px;}
+.match-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
+
+/* MATCH CARD */
+.mc{background:var(--s1);border:1px solid var(--bd);border-radius:9px;overflow:hidden;transition:border-color .15s,transform .12s;}
+.mc:hover{transform:translateY(-1px);border-color:var(--bd2);}
+.mc.done{border-color:rgba(229,57,53,.25);}
+.mc-head{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:var(--s2);border-bottom:1px solid var(--bd);}
+.mc-lbl{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.mc-dot{width:7px;height:7px;border-radius:50%;background:var(--s4);}
+.mc-dot.done{background:var(--green);box-shadow:0 0 5px var(--green);}
+.mc-body{padding:11px 12px;}
+.mc-teams{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px;}
+.mc-team{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;}
+.mc-team.winner .mc-tname{color:#fff;}
+.mc-team.loser .mc-tname{color:var(--muted);}
+.mc-team.loser .mc-tlogo{opacity:.45;}
+.mc-tlogo{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:10px;}
+.mc-tname{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;}
+.mc-score{display:flex;align-items:center;gap:2px;flex-shrink:0;}
+.sn{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:24px;line-height:1;color:var(--muted);min-width:18px;text-align:center;}
+.sn.w{color:#fff;}
+.ss{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--muted);}
+.vs-txt{font-family:'Barlow Condensed',sans-serif;font-size:12px;color:var(--muted);font-weight:600;padding:0 6px;}
+.rbts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
+.rbt{background:var(--s2);border:1px solid var(--bd);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;padding:6px 2px;border-radius:4px;transition:all .13s;}
+.rbt:hover:not(:disabled){background:var(--red);border-color:var(--red);color:#fff;}
+.rbt:disabled{opacity:.3;cursor:default;}
+.rbt.sel{background:var(--red);border-color:var(--red);color:#fff;}
+.undo-btn{width:100%;margin-top:5px;background:transparent;border:1px solid var(--bd);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:5px;border-radius:4px;transition:all .13s;}
+.undo-btn:hover{border-color:var(--red);color:var(--red);}
+
+/* MVP INPUT */
+.mvp-row{margin-top:8px;display:flex;gap:5px;}
+.mvp-input{flex:1;background:var(--s3);border:1px solid var(--bd);color:var(--tx);font-family:'Barlow',sans-serif;font-size:12px;padding:5px 8px;border-radius:4px;outline:none;}
+.mvp-input::placeholder{color:var(--muted);}
+.mvp-input:focus{border-color:var(--red);}
+.mvp-save{background:var(--s3);border:1px solid var(--bd);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;padding:5px 10px;border-radius:4px;transition:all .13s;}
+.mvp-save:hover{border-color:var(--green);color:var(--green);}
+.mvp-tag{font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--yellow);margin-top:4px;letter-spacing:.04em;}
+
+/* H2H PAGE */
+.h2h-select{display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap;}
+.h2h-sel{background:var(--s2);border:1px solid var(--bd);color:var(--tx);font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px;padding:8px 12px;border-radius:6px;outline:none;cursor:pointer;}
+.h2h-sel:focus{border-color:var(--red);}
+.h2h-vs{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:18px;color:var(--muted);}
+.h2h-result-wrap{background:var(--s1);border:1px solid var(--bd);border-radius:10px;overflow:hidden;}
+.h2h-summary{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;padding:20px;align-items:center;text-align:center;}
+.h2h-team{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.h2h-logo{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;}
+.h2h-tname{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:18px;}
+.h2h-score{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:42px;line-height:1;}
+.h2h-sep{font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--muted);text-align:center;}
+.h2h-matches{border-top:1px solid var(--bd);}
+.h2h-match-row{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--bd);font-family:'Barlow Condensed',sans-serif;font-size:13px;}
+.h2h-match-row:last-child{border-bottom:none;}
+.h2h-wk{color:var(--muted);font-size:11px;letter-spacing:.06em;}
+.h2h-sc{font-weight:700;font-size:16px;}
+
+/* HISTORY */
+.history-list{display:flex;flex-direction:column;gap:6px;}
+.hist-item{background:var(--s1);border:1px solid var(--bd);border-radius:7px;padding:10px 14px;display:flex;align-items:center;gap:12px;font-family:'Barlow Condensed',sans-serif;}
+.hist-wk{font-size:11px;color:var(--muted);letter-spacing:.06em;width:60px;flex-shrink:0;}
+.hist-teams{flex:1;font-weight:700;font-size:14px;}
+.hist-sc{font-weight:900;font-size:16px;}
+.hist-mvp{font-size:11px;color:var(--yellow);margin-left:auto;}
+.hist-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.hist-fsel{background:var(--s2);border:1px solid var(--bd);color:var(--tx);font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:13px;padding:6px 10px;border-radius:6px;outline:none;}
+
+/* MVP LEADERBOARD */
+.mvp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:26px;}
+.mvp-card{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;}
+.mvp-rank{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:11px;letter-spacing:.1em;color:var(--muted);}
+.mvp-name{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:18px;}
+.mvp-team{font-size:11px;color:var(--muted);}
+.mvp-count{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:28px;color:var(--yellow);line-height:1;}
+.mvp-count-lbl{font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+
+/* PLAYOFF BRACKET */
+.bracket-wrap{overflow-x:auto;padding-bottom:10px;}
+.bracket{display:flex;gap:0;align-items:stretch;}
+.bracket-col{display:flex;flex-direction:column;justify-content:space-around;min-width:200px;padding:0 10px;}
+.bracket-col-title{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--bd);}
+.bracket-match{background:var(--s1);border:1px solid var(--bd);border-radius:8px;overflow:hidden;margin-bottom:10px;}
+.bracket-team{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--bd);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;}
+.bracket-team:last-child{border-bottom:none;}
+.bracket-team.winner{color:#fff;background:rgba(229,57,53,.1);}
+.bracket-team.tbd{color:var(--muted);}
+.bracket-seed{font-size:10px;color:var(--muted);width:16px;text-align:center;}
+.bracket-score{margin-left:auto;font-weight:900;font-size:15px;}
+.bracket-score.ws{color:#fff;}
+
+/* MAGIC NUMBER */
+.mn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:26px;}
+.mn-card{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:14px 16px;}
+.mn-team{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.mn-logo{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:8px;}
+.mn-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;}
+.mn-val{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:26px;line-height:1;margin-bottom:3px;}
+.mn-lbl{font-size:11px;color:var(--muted);}
+.mn-qualified{color:var(--green);}
+.mn-safe{color:var(--blue);}
+.mn-warn{color:var(--yellow);}
+.mn-danger{color:var(--red2);}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:none;align-items:center;justify-content:center;padding:16px;}
+.overlay.open{display:flex;}
+.modal{background:var(--s1);border:1px solid var(--bd2);border-radius:12px;padding:26px 22px;max-width:340px;width:100%;}
+.modal h3{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;margin-bottom:8px;}
+.modal p{color:var(--muted);line-height:1.5;margin-bottom:18px;font-size:13px;}
+.modal-acts{display:flex;gap:8px;justify-content:flex-end;}
+.btn-cancel{background:transparent;border:1px solid var(--bd2);color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;padding:7px 14px;border-radius:5px;}
+.btn-ok{background:var(--red);border:1px solid var(--red);color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;padding:7px 18px;border-radius:5px;transition:background .15s;}
+.btn-ok:hover{background:var(--rd);}
+
+/* SCROLL TOP */
+#stbtn{position:fixed;bottom:18px;right:18px;width:34px;height:34px;background:var(--red);border:none;border-radius:50%;color:#fff;font-size:16px;display:none;align-items:center;justify-content:center;z-index:300;transition:transform .15s;}
+#stbtn:hover{transform:scale(1.1);}
+#stbtn.vis{display:flex;}
+
+@media(max-width:600px){
+  .match-grid{grid-template-columns:1fr;}
+  .cards-row{grid-template-columns:repeat(2,1fr);}
+  th.hm,td.hm{display:none;}
+  .h2h-score{font-size:32px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="brand">IML <span>S1</span></div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('standings')">Klasemen</button>
+      <button class="nav-tab" onclick="showPage('schedule')">Jadwal</button>
+      <button class="nav-tab" onclick="showPage('h2h')">Head-to-Head</button>
+      <button class="nav-tab" onclick="showPage('history')">History</button>
+      <button class="nav-tab" onclick="showPage('mvp')">MVP</button>
+      <button class="nav-tab" onclick="showPage('playoff')">Playoff</button>
+      <button class="nav-tab" onclick="showPage('magic')">Magic Number</button>
+    </div>
+    <div class="nav-end">
+      <button class="btn-sm btn-danger" onclick="openReset()">↺ Reset</button>
+    </div>
+  </div>
+</nav>
+
+<!-- RESET MODAL -->
+<div class="overlay" id="resetOverlay">
+  <div class="modal">
+    <h3>Reset Season?</h3>
+    <p>Semua data hasil, klasemen, MVP akan dihapus permanen.</p>
+    <div class="modal-acts">
+      <button class="btn-cancel" onclick="closeReset()">Batal</button>
+      <button class="btn-ok" onclick="doReset()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- STANDINGS PAGE -->
+<div class="page active" id="page-standings">
+  <div class="cards-row" id="statsCards"></div>
+  <div class="sh"><span class="sh-title">Klasemen</span><div class="sh-line"></div><span class="sh-sub">Regular Season — 6 Minggu</span></div>
+  <div class="zone-legend">
+    <div class="zl-item"><div class="zl-dot" style="background:var(--green)"></div><span style="color:var(--green)">Upper Bracket</span> Rank 1–2</div>
+    <div class="zl-item"><div class="zl-dot" style="background:var(--blue)"></div><span style="color:var(--blue)">Lower Bracket</span> Rank 3–6</div>
+    <div class="zl-item"><div class="zl-dot" style="background:var(--yellow)"></div><span style="color:var(--yellow)">Playoff Race</span> Rank 7</div>
+    <div class="zl-item"><div class="zl-dot" style="background:var(--red2)"></div><span style="color:var(--red2)">Eliminated</span> Rank 8–9</div>
+  </div>
+  <div class="standings-wrap">
+    <table>
+      <thead><tr>
+        <th>#</th><th>Tim</th><th>PTS</th>
+        <th class="hm">MW</th><th class="hm">ML</th>
+        <th class="hm">GW</th><th class="hm">GL</th>
+        <th>NGW</th><th class="hm">Streak</th><th>Form</th><th>Status</th>
+      </tr></thead>
+      <tbody id="standingsBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SCHEDULE PAGE -->
+<div class="page" id="page-schedule">
+  <div class="sh"><span class="sh-title">Jadwal</span><div class="sh-line"></div></div>
+  <div class="wtabs" id="weekTabs"></div>
+  <div class="week-meta">
+    <div class="wm-info" id="wInfo"></div>
+    <div class="wm-prog" id="wProg"></div>
+  </div>
+  <div id="scheduleBody"></div>
+</div>
+
+<!-- H2H PAGE -->
+<div class="page" id="page-h2h">
+  <div class="sh"><span class="sh-title">Head-to-Head</span><div class="sh-line"></div></div>
+  <div class="h2h-select">
+    <select class="h2h-sel" id="h2hA" onchange="renderH2H()"></select>
+    <span class="h2h-vs">VS</span>
+    <select class="h2h-sel" id="h2hB" onchange="renderH2H()"></select>
+  </div>
+  <div id="h2hResult"></div>
+</div>
+
+<!-- HISTORY PAGE -->
+<div class="page" id="page-history">
+  <div class="sh"><span class="sh-title">Match History</span><div class="sh-line"></div></div>
+  <div class="hist-filter">
+    <select class="hist-fsel" id="histTeam" onchange="renderHistory()">
+      <option value="">Semua Tim</option>
+    </select>
+    <select class="hist-fsel" id="histWeek" onchange="renderHistory()">
+      <option value="">Semua Week</option>
+      <option value="1">Week 1</option><option value="2">Week 2</option>
+      <option value="3">Week 3</option><option value="4">Week 4</option>
+      <option value="5">Week 5</option><option value="6">Week 6</option>
+    </select>
+  </div>
+  <div class="history-list" id="historyList"></div>
+</div>
+
+<!-- MVP PAGE -->
+<div class="page" id="page-mvp">
+  <div class="sh"><span class="sh-title">MVP Leaderboard</span><div class="sh-line"></div></div>
+  <div class="mvp-grid" id="mvpGrid"></div>
+  <div class="sh" style="margin-top:10px"><span class="sh-title">Detail MVP per Match</span><div class="sh-line"></div></div>
+  <div class="history-list" id="mvpMatchList"></div>
+</div>
+
+<!-- PLAYOFF PAGE -->
+<div class="page" id="page-playoff">
+  <div class="sh"><span class="sh-title">Playoff Bracket</span><div class="sh-line"></div><span class="sh-sub">Top 6 dari Klasemen</span></div>
+  <div class="cards-row" id="playoffCards"></div>
+  <div class="bracket-wrap"><div class="bracket" id="bracketView"></div></div>
+</div>
+
+<!-- MAGIC NUMBER PAGE -->
+<div class="page" id="page-magic">
+  <div class="sh"><span class="sh-title">Magic Number</span><div class="sh-line"></div><span class="sh-sub">Sisa kemenangan untuk lolos playoff</span></div>
+  <div class="mn-grid" id="mnGrid"></div>
+</div>
+
+<button id="stbtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const TEAMS = [
+  {id:'ANF', name:'ANF',            abbr:'ANF', color:'#FF5252', bg:'#3B0B0B'},
+  {id:'FLCN',name:'FLCN',           abbr:'FLC', color:'#FF9800', bg:'#3B2200'},
+  {id:'KAGE',name:'KAGE',           abbr:'KGE', color:'#CE93D8', bg:'#1E0A2B'},
+  {id:'PS',  name:'PS',             abbr:'PS',  color:'#4FC3F7', bg:'#021E2D'},
+  {id:'S7S', name:'S7S',            abbr:'S7S', color:'#80CBC4', bg:'#011E1B'},
+  {id:'LVR', name:'Louvre',         abbr:'LVR', color:'#DCE775', bg:'#262800'},
+  {id:'IPOS',name:'IPOS IS BEK',    abbr:'IPB', color:'#F48FB1', bg:'#2D0D1A'},
+  {id:'ECP', name:'Eclipse',        abbr:'ECP', color:'#9FA8DA', bg:'#0E1030'},
+  {id:'GOA', name:'Great of Anubis',abbr:'GOA', color:'#FFD54F', bg:'#2B1F00'},
+];
+
+// FIXTURE LEG 1 (Week 1-3)
+// Setiap tim bertemu semua 8 lawan lain tepat 1x di Leg 1, 1x di Leg 2 = 2x total
+// 9 tim = 36 matchup unik, Leg 1 = 36 match, Leg 2 = 36 match, total = 72
+// Dibagi 3 week × 3 matchday × 4 match = 36 per leg
+
+const F1 = {
+  1:{
+    1:[['ANF','FLCN'],['KAGE','PS'],['S7S','LVR'],['IPOS','ECP']],
+    2:[['ANF','KAGE'],['FLCN','S7S'],['PS','IPOS'],['LVR','GOA']],
+    3:[['ANF','PS'],  ['FLCN','KAGE'],['S7S','ECP'],['GOA','IPOS']],
+  },
+  2:{
+    1:[['ANF','S7S'],  ['FLCN','PS'],  ['KAGE','LVR'], ['ECP','GOA']],
+    2:[['ANF','LVR'],  ['FLCN','IPOS'],['KAGE','ECP'], ['PS','GOA']],
+    3:[['ANF','IPOS'], ['FLCN','LVR'], ['KAGE','S7S'], ['PS','ECP']],
+  },
+  3:{
+    1:[['ANF','ECP'],  ['FLCN','GOA'], ['KAGE','IPOS'],['PS','S7S']],
+    2:[['ANF','GOA'],  ['FLCN','ECP'], ['KAGE','PS'],  ['LVR','IPOS']],
+    3:[['ANF','KAGE'], ['FLCN','PS'],  ['S7S','LVR'],  ['ECP','IPOS']],
+  },
+};
+
+// Build full fixture with Leg 2 reversed
+const FIXTURE = {};
+for(let w=1;w<=3;w++){
+  FIXTURE[w] = F1[w];
+  FIXTURE[w+3] = {};
+  for(let md=1;md<=3;md++){
+    FIXTURE[w+3][md] = F1[w][md].map(([a,b])=>[b,a]);
+  }
+}
+
+// Validate no duplicates (each pair appears exactly twice across all 6 weeks)
+// 9 teams -> C(9,2) = 36 unique pairs, each twice = 72 matches ✓
+
+const WEEKS = [1,2,3,4,5,6];
+const RESULTS_KEY = 'iml_s1_results';
+const WEEK_KEY    = 'iml_s1_week';
+const MVP_KEY     = 'iml_s1_mvp';
+
+let results = {};   // key -> {scoreA, scoreB}
+let mvpData = {};   // key -> {player, teamId}
+let currentWeek = 1;
+let matchData = []; // flat list
+
+// ═══════════════════════════════════════════
+// BUILD MATCH LIST
+// ═══════════════════════════════════════════
+function buildMatchData() {
+  matchData = [];
+  WEEKS.forEach(w => {
+    [1,2,3].forEach(md => {
+      (FIXTURE[w][md]||[]).forEach(([a,b],i) => {
+        matchData.push({
+          week:w, matchday:md, matchNum:i+1,
+          teamA:a, teamB:b,
+          key:`w${w}md${md}m${i+1}_${a}_${b}`
+        });
+      });
+    });
+  });
+}
+
+// ═══════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════
+function save() {
+  localStorage.setItem(RESULTS_KEY, JSON.stringify(results));
+  localStorage.setItem(WEEK_KEY, currentWeek);
+  localStorage.setItem(MVP_KEY, JSON.stringify(mvpData));
+}
+function load() {
+  try { results = JSON.parse(localStorage.getItem(RESULTS_KEY)||'{}'); } catch(e){results={};}
+  try { mvpData = JSON.parse(localStorage.getItem(MVP_KEY)||'{}'); } catch(e){mvpData={};}
+  currentWeek = parseInt(localStorage.getItem(WEEK_KEY)||'1')||1;
+}
+function doReset() {
+  [RESULTS_KEY,WEEK_KEY,MVP_KEY].forEach(k=>localStorage.removeItem(k));
+  results={}; mvpData={}; currentWeek=1;
+  closeReset(); renderAll();
+}
+
+// ═══════════════════════════════════════════
+// COMPUTE STANDINGS
+// ═══════════════════════════════════════════
+function computeStandings() {
+  const s = {};
+  TEAMS.forEach(t => { s[t.id]={pts:0,mw:0,ml:0,gw:0,gl:0,ngw:0,history:[]}; });
+
+  // Sort matches by week/matchday/matchNum to get chronological history
+  const sorted = [...matchData].sort((a,b)=>a.week-b.week||a.matchday-b.matchday||a.matchNum-b.matchNum);
+
+  sorted.forEach(m => {
+    const r = results[m.key];
+    if(!r) return;
+    const {scoreA,scoreB} = r;
+    const sA=s[m.teamA], sB=s[m.teamB];
+    sA.gw+=scoreA; sA.gl+=scoreB;
+    sB.gw+=scoreB; sB.gl+=scoreA;
+    sA.ngw+=scoreA-scoreB;
+    sB.ngw+=scoreB-scoreA;
+
+    if(scoreA>scoreB){ // A wins
+      sA.mw++; sB.ml++;
+      sA.pts += scoreB===0?3:2;
+      sB.pts += scoreA===2?1:0; // 1-2 gets 1pt, 0-2 gets 0
+      sA.history.push('W'); sB.history.push('L');
+    } else { // B wins
+      sB.mw++; sA.ml++;
+      sB.pts += scoreA===0?3:2;
+      sA.pts += scoreB===2?1:0;
+      sB.history.push('W'); sA.history.push('L');
+    }
+  });
+
+  const arr = TEAMS.map(t=>({...t,...s[t.id]}));
+  arr.sort((a,b)=>{
+    if(b.pts!==a.pts) return b.pts-a.pts;
+    if(b.mw!==a.mw)  return b.mw-a.mw;
+    if(b.ngw!==a.ngw) return b.ngw-a.ngw;
+    return b.gw-a.gw;
+  });
+  return arr;
+}
+
+function getStreak(history) {
+  if(!history.length) return {type:'-',count:0};
+  const last=history[history.length-1];
+  let n=0;
+  for(let i=history.length-1;i>=0;i--){
+    if(history[i]===last) n++; else break;
+  }
+  return {type:last,count:n};
+}
+
+function getForm5(history) {
+  return history.slice(-5);
+}
+
+function getStatus(rank) {
+  if(rank<=2)  return 'UB';
+  if(rank<=6)  return 'LB';
+  if(rank===7) return 'PR';
+  return 'EL';
+}
+
+// ═══════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if(id==='h2h')        renderH2H();
+  if(id==='history')    renderHistory();
+  if(id==='mvp')        renderMVP();
+  if(id==='playoff')    renderPlayoff();
+  if(id==='magic')      renderMagic();
+}
+
+// ═══════════════════════════════════════════
+// RENDER ALL
+// ═══════════════════════════════════════════
+function renderAll() {
+  renderStatsCards();
+  renderStandings();
+  renderWeekTabs();
+  renderSchedule();
+}
+
+// ═══════════════════════════════════════════
+// STATS CARDS
+// ═══════════════════════════════════════════
+function renderStatsCards() {
+  const total = matchData.length;
+  const played = matchData.filter(m=>results[m.key]).length;
+  const st = computeStandings();
+  const leader = st[0];
+  const mvpCounts = buildMvpCounts();
+  const topMvp = Object.entries(mvpCounts).sort((a,b)=>b[1].count-a[1].count)[0];
+
+  document.getElementById('statsCards').innerHTML = `
+    <div class="card">
+      <div class="card-label">Match Played</div>
+      <div class="card-val">${played}</div>
+      <div class="card-sub">dari ${total} total</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Sisa Match</div>
+      <div class="card-val">${total-played}</div>
+      <div class="card-sub">belum dimainkan</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Leader</div>
+      <div class="card-val" style="font-size:18px;color:var(--gold)">${leader.name}</div>
+      <div class="card-sub">${leader.pts} pts · ${leader.mw}W${leader.ml}L</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Top MVP</div>
+      <div class="card-val" style="font-size:18px;color:var(--yellow)">${topMvp?topMvp[1].player:'—'}</div>
+      <div class="card-sub">${topMvp?topMvp[1].count+' MVP Award':'-'}</div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════
+// STANDINGS
+// ═══════════════════════════════════════════
+function renderStandings() {
+  const st = computeStandings();
+  document.getElementById('standingsBody').innerHTML = st.map((t,i)=>{
+    const rank=i+1;
+    const status=getStatus(rank);
+    const rnkCls=rank===1?'rk-1':rank===2?'rk-2':rank===3?'rk-3':'';
+    let divCls='';
+    if(rank===1) divCls='zd-ub';
+    else if(rank===3) divCls='zd-lb';
+    else if(rank===7) divCls='zd-el';
+    else if(rank===8) divCls='zd-el';
+
+    const ngwCls=t.ngw>0?'ngw-p':t.ngw<0?'ngw-n':'ngw-0';
+    const ngwStr=t.ngw>0?`+${t.ngw}`:`${t.ngw}`;
+
+    const streak=getStreak(t.history);
+    const streakHtml=streak.type==='-'?'<span class="cn">—</span>'
+      :streak.type==='W'
+        ?`<span class="streak streak-w">W${streak.count}</span>`
+        :`<span class="streak streak-l">L${streak.count}</span>`;
+
+    const form=getForm5(t.history);
+    const formHtml=`<div class="form">${
+      Array.from({length:5},(_, fi)=>{
+        const idx=fi-(5-form.length);
+        if(idx<0) return `<div class="fd fd-e">·</div>`;
+        return form[idx]==='W'
+          ?`<div class="fd fd-w">W</div>`
+          :`<div class="fd fd-l">L</div>`;
+      }).join('')
+    }</div>`;
+
+    let badge='';
+    if(status==='UB') badge=`<span class="badge b-ub">↑ Upper</span>`;
+    else if(status==='LB') badge=`<span class="badge b-lb">Lower</span>`;
+    else if(status==='PR') badge=`<span class="badge b-pr">⚡ Race</span>`;
+    else badge=`<span class="badge b-el">✗ Elim</span>`;
+
+    return `<tr class="${divCls}">
+      <td><span class="rk ${rnkCls}">${rank}</span></td>
+      <td><div class="tc">
+        <div class="tlogo" style="background:${t.bg};color:${t.color}">${t.abbr}</div>
+        <span class="tname">${t.name}</span>
+      </div></td>
+      <td class="pts">${t.pts}</td>
+      <td class="cg hm">${t.mw}</td>
+      <td class="cr hm">${t.ml}</td>
+      <td class="cb hm">${t.gw}</td>
+      <td class="co hm">${t.gl}</td>
+      <td class="${ngwCls}">${ngwStr}</td>
+      <td class="hm">${streakHtml}</td>
+      <td>${formHtml}</td>
+      <td>${badge}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// SCHEDULE
+// ═══════════════════════════════════════════
+function renderWeekTabs() {
+  document.getElementById('weekTabs').innerHTML = WEEKS.map(w=>{
+    const wm=matchData.filter(m=>m.week===w);
+    const done=wm.filter(m=>results[m.key]).length;
+    return `<button class="wtab ${w===currentWeek?'active':''}" onclick="selWeek(${w})">
+      W${w}<span style="font-size:10px;opacity:.6;margin-left:4px">${done}/${wm.length}</span>
+    </button>`;
+  }).join('');
+
+  const wm=matchData.filter(m=>m.week===currentWeek);
+  const done=wm.filter(m=>results[m.key]).length;
+  document.getElementById('wInfo').textContent=`Week ${currentWeek} · ${currentWeek<=3?'Leg 1':'Leg 2'}`;
+  document.getElementById('wProg').innerHTML=`<b>${done}</b> / ${wm.length} selesai`;
+}
+
+function selWeek(w){
+  currentWeek=w; save();
+  renderWeekTabs(); renderSchedule();
+}
+
+function renderSchedule() {
+  const wm=matchData.filter(m=>m.week===currentWeek);
+  const byMD={};
+  wm.forEach(m=>{ if(!byMD[m.matchday]) byMD[m.matchday]=[]; byMD[m.matchday].push(m); });
+
+  let html='';
+  [1,2,3].forEach(md=>{
+    if(!byMD[md]) return;
+    html+=`<div class="md-group">
+      <div class="md-label">Matchday ${md}</div>
+      <div class="match-grid">`;
+    byMD[md].forEach(m=>{
+      html += buildMatchCard(m);
+    });
+    html+=`</div></div>`;
+  });
+  document.getElementById('scheduleBody').innerHTML=html;
+}
+
+function buildMatchCard(m) {
+  const r=results[m.key];
+  const done=!!r;
+  const tA=TEAMS.find(t=>t.id===m.teamA);
+  const tB=TEAMS.find(t=>t.id===m.teamB);
+  const mvp=mvpData[m.key];
+
+  let scoreBlock,btns;
+  if(done){
+    const {scoreA,scoreB}=r;
+    const aW=scoreA>scoreB;
+    scoreBlock=`<div class="mc-score">
+      <span class="sn ${aW?'w':''}">${scoreA}</span>
+      <span class="ss">:</span>
+      <span class="sn ${!aW?'w':''}">${scoreB}</span>
+    </div>`;
+    btns=`<div class="rbts">${['2-0','2-1','1-2','0-2'].map(s=>{
+      const [sA,sB]=s.split('-').map(Number);
+      const sel=sA===scoreA&&sB===scoreB;
+      return `<button class="rbt${sel?' sel':''}" disabled>${s}</button>`;
+    }).join('')}</div>
+    <button class="undo-btn" onclick="undoResult('${m.key}')">✕ Undo</button>
+    <div class="mvp-row">
+      <input class="mvp-input" id="mvpIn_${m.key}" placeholder="MVP player name..." value="${mvp?mvp.player:''}" onkeydown="if(event.key==='Enter') saveMvp('${m.key}','${m.teamA}','${m.teamB}',${r.scoreA},${r.scoreB})">
+      <button class="mvp-save" onclick="saveMvp('${m.key}','${m.teamA}','${m.teamB}',${r.scoreA},${r.scoreB})">✓</button>
+    </div>
+    ${mvp?`<div class="mvp-tag">⭐ MVP: ${mvp.player} (${TEAMS.find(t=>t.id===mvp.teamId)?.abbr||''})</div>`:''}`;
+  } else {
+    scoreBlock=`<div class="vs-txt">VS</div>`;
+    btns=`<div class="rbts">${['2-0','2-1','1-2','0-2'].map(s=>{
+      const [sA,sB]=s.split('-').map(Number);
+      return `<button class="rbt" onclick="setResult('${m.key}',${sA},${sB})">${s}</button>`;
+    }).join('')}</div>`;
+  }
+
+  const aWCls=done&&r.scoreA>r.scoreB?'winner':done?'loser':'';
+  const bWCls=done&&r.scoreB>r.scoreA?'winner':done?'loser':'';
+
+  return `<div class="mc${done?' done':''}" id="mc_${m.key}">
+    <div class="mc-head">
+      <span class="mc-lbl">M${m.matchNum}</span>
+      <div class="mc-dot${done?' done':''}"></div>
+    </div>
+    <div class="mc-body">
+      <div class="mc-teams">
+        <div class="mc-team ${aWCls}">
+          <div class="mc-tlogo" style="background:${tA.bg};color:${tA.color}">${tA.abbr}</div>
+          <span class="mc-tname">${tA.name}</span>
+        </div>
+        ${scoreBlock}
+        <div class="mc-team ${bWCls}">
+          <div class="mc-tlogo" style="background:${tB.bg};color:${tB.color}">${tB.abbr}</div>
+          <span class="mc-tname">${tB.name}</span>
+        </div>
+      </div>
+      ${btns}
+    </div>
+  </div>`;
+}
+
+function setResult(key,scoreA,scoreB){
+  results[key]={scoreA,scoreB}; save(); renderAll();
+}
+function undoResult(key){
+  delete results[key]; delete mvpData[key]; save(); renderAll();
+}
+function saveMvp(key,teamA,teamB,scoreA,scoreB){
+  const val=document.getElementById('mvpIn_'+key)?.value?.trim();
+  if(!val) return;
+  // MVP goes to winning team
+  const winTeam=scoreA>scoreB?teamA:teamB;
+  mvpData[key]={player:val,teamId:winTeam};
+  save(); renderAll();
+}
+
+// ═══════════════════════════════════════════
+// HEAD TO HEAD
+// ═══════════════════════════════════════════
+function initH2H(){
+  const selA=document.getElementById('h2hA');
+  const selB=document.getElementById('h2hB');
+  TEAMS.forEach(t=>{
+    selA.innerHTML+=`<option value="${t.id}">${t.name}</option>`;
+    selB.innerHTML+=`<option value="${t.id}">${t.name}</option>`;
+  });
+  selB.value=TEAMS[1].id;
+}
+
+function renderH2H(){
+  const aId=document.getElementById('h2hA').value;
+  const bId=document.getElementById('h2hB').value;
+  if(aId===bId){ document.getElementById('h2hResult').innerHTML=`<p style="color:var(--muted);padding:20px">Pilih dua tim yang berbeda.</p>`; return; }
+  const tA=TEAMS.find(t=>t.id===aId);
+  const tB=TEAMS.find(t=>t.id===bId);
+
+  // Find all matches between them
+  const matches=matchData.filter(m=>
+    (m.teamA===aId&&m.teamB===bId)||(m.teamA===bId&&m.teamB===aId)
+  );
+
+  let winsA=0,winsB=0;
+  const rows=matches.map(m=>{
+    const r=results[m.key];
+    if(!r) return '';
+    const aIsA=m.teamA===aId;
+    const scA=aIsA?r.scoreA:r.scoreB;
+    const scB=aIsA?r.scoreB:r.scoreA;
+    if(scA>scB) winsA++; else winsB++;
+    const wStr=scA>scB?`<span style="color:var(--green)">${scA}–${scB}</span>`:`<span style="color:var(--red2)">${scA}–${scB}</span>`;
+    return `<div class="h2h-match-row">
+      <span class="h2h-wk">W${m.week} MD${m.matchday}</span>
+      <span>${tA.name} <span class="h2h-sc">${wStr}</span> ${tB.name}</span>
+    </div>`;
+  }).filter(Boolean).join('');
+
+  const wAcol=winsA>winsB?'var(--green)':winsA<winsB?'var(--red2)':'var(--muted)';
+  const wBcol=winsB>winsA?'var(--green)':winsB<winsA?'var(--red2)':'var(--muted)';
+
+  document.getElementById('h2hResult').innerHTML=`
+    <div class="h2h-result-wrap">
+      <div class="h2h-summary">
+        <div class="h2h-team">
+          <div class="h2h-logo" style="background:${tA.bg};color:${tA.color}">${tA.abbr}</div>
+          <div class="h2h-tname">${tA.name}</div>
+        </div>
+        <div>
+          <div class="h2h-score" style="color:${wAcol}">${winsA}</div>
+          <div class="h2h-sep">–</div>
+          <div class="h2h-score" style="color:${wBcol}">${winsB}</div>
+        </div>
+        <div class="h2h-team">
+          <div class="h2h-logo" style="background:${tB.bg};color:${tB.color}">${tB.abbr}</div>
+          <div class="h2h-tname">${tB.name}</div>
+        </div>
+      </div>
+      <div class="h2h-matches">${rows||`<div style="padding:16px;color:var(--muted);font-family:'Barlow Condensed',sans-serif;text-align:center">Belum ada match yang selesai.</div>`}</div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════
+// HISTORY
+// ═══════════════════════════════════════════
+function initHistoryFilter(){
+  const sel=document.getElementById('histTeam');
+  TEAMS.forEach(t=>{ sel.innerHTML+=`<option value="${t.id}">${t.name}</option>`; });
+}
+
+function renderHistory(){
+  const teamF=document.getElementById('histTeam').value;
+  const weekF=document.getElementById('histWeek').value;
+
+  const played=matchData.filter(m=>{
+    const r=results[m.key];
+    if(!r) return false;
+    if(teamF && m.teamA!==teamF && m.teamB!==teamF) return false;
+    if(weekF && m.week!==parseInt(weekF)) return false;
+    return true;
+  }).sort((a,b)=>b.week-a.week||b.matchday-a.matchday||b.matchNum-a.matchNum);
+
+  if(!played.length){
+    document.getElementById('historyList').innerHTML=`<div style="color:var(--muted);padding:20px;font-family:'Barlow Condensed',sans-serif">Belum ada pertandingan selesai.</div>`;
+    return;
+  }
+
+  document.getElementById('historyList').innerHTML=played.map(m=>{
+    const r=results[m.key];
+    const tA=TEAMS.find(t=>t.id===m.teamA);
+    const tB=TEAMS.find(t=>t.id===m.teamB);
+    const aW=r.scoreA>r.scoreB;
+    const scColor=aW?'var(--green)':'var(--red2)';
+    const mvp=mvpData[m.key];
+    return `<div class="hist-item">
+      <span class="hist-wk">W${m.week}·MD${m.matchday}</span>
+      <span class="hist-teams">
+        <span style="color:${aW?'#fff':'var(--muted)'}">${tA.name}</span>
+        <span class="hist-sc" style="color:${scColor};margin:0 8px">${r.scoreA}–${r.scoreB}</span>
+        <span style="color:${!aW?'#fff':'var(--muted)'}">${tB.name}</span>
+      </span>
+      ${mvp?`<span class="hist-mvp">⭐ ${mvp.player}</span>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// MVP
+// ═══════════════════════════════════════════
+function buildMvpCounts(){
+  const counts={};
+  Object.entries(mvpData).forEach(([key,{player,teamId}])=>{
+    if(!player) return;
+    const k=player.toLowerCase();
+    if(!counts[k]) counts[k]={player,teamId,count:0,matches:[]};
+    counts[k].count++;
+    const m=matchData.find(x=>x.key===key);
+    if(m) counts[k].matches.push(m);
+  });
+  return counts;
+}
+
+function renderMVP(){
+  const counts=buildMvpCounts();
+  const sorted=Object.values(counts).sort((a,b)=>b.count-a.count);
+
+  if(!sorted.length){
+    document.getElementById('mvpGrid').innerHTML=`<div style="color:var(--muted);font-family:'Barlow Condensed',sans-serif">Belum ada data MVP. Input MVP setelah memasukkan hasil match.</div>`;
+    document.getElementById('mvpMatchList').innerHTML='';
+    return;
+  }
+
+  document.getElementById('mvpGrid').innerHTML=sorted.map((p,i)=>{
+    const t=TEAMS.find(x=>x.id===p.teamId)||TEAMS[0];
+    const medalColor=i===0?'var(--gold)':i===1?'#C0C0C0':i===2?'#CD7F32':'var(--muted)';
+    return `<div class="mvp-card">
+      <div class="mvp-rank" style="color:${medalColor}">#${i+1}</div>
+      <div class="mvp-name">${p.player}</div>
+      <div class="mvp-team" style="color:${t.color}">${t.name}</div>
+      <div class="mvp-count">${p.count}</div>
+      <div class="mvp-count-lbl">MVP Awards</div>
+    </div>`;
+  }).join('');
+
+  // List all MVP matches
+  const allMvpMatches=matchData.filter(m=>mvpData[m.key]).sort((a,b)=>b.week-a.week||b.matchday-a.matchday);
+  document.getElementById('mvpMatchList').innerHTML=allMvpMatches.map(m=>{
+    const r=results[m.key];
+    if(!r) return '';
+    const tA=TEAMS.find(t=>t.id===m.teamA);
+    const tB=TEAMS.find(t=>t.id===m.teamB);
+    const mvp=mvpData[m.key];
+    const aW=r.scoreA>r.scoreB;
+    return `<div class="hist-item">
+      <span class="hist-wk">W${m.week}·MD${m.matchday}</span>
+      <span class="hist-teams">
+        <span style="color:${aW?'#fff':'var(--muted)'}">${tA.name}</span>
+        <span class="hist-sc" style="color:${aW?'var(--green)':'var(--red2)'};margin:0 8px">${r.scoreA}–${r.scoreB}</span>
+        <span style="color:${!aW?'#fff':'var(--muted)'}">${tB.name}</span>
+      </span>
+      <span class="hist-mvp">⭐ ${mvp.player} (${TEAMS.find(t=>t.id===mvp.teamId)?.name||''})</span>
+    </div>`;
+  }).filter(Boolean).join('');
+}
+
+// ═══════════════════════════════════════════
+// PLAYOFF BRACKET
+// ═══════════════════════════════════════════
+function renderPlayoff(){
+  const st=computeStandings();
+  const top6=st.slice(0,6);
+  const rest=st.slice(6);
+
+  // Summary cards
+  document.getElementById('playoffCards').innerHTML=`
+    <div class="card">
+      <div class="card-label" style="color:var(--green)">Upper Bracket</div>
+      <div class="card-val" style="font-size:16px">${top6[0]?.name||'TBD'}</div>
+      <div class="card-sub">${top6[1]?.name||'TBD'}</div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--blue)">Lower Bracket</div>
+      <div class="card-val" style="font-size:14px">${[top6[2],top6[3],top6[4],top6[5]].map(t=>t?.name||'TBD').join(', ')}</div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--red2)">Eliminated</div>
+      <div class="card-val" style="font-size:14px">${rest.map(t=>t.name).join(', ')||'—'}</div>
+    </div>`;
+
+  // Bracket view (based on current standings seeding)
+  const seeds=top6.map((t,i)=>({...t,seed:i+1}));
+  // UB: 1 vs 2
+  // LB Round 1: 3v6, 4v5
+  // LB SF: winners meet
+  // LB Final: UB loser vs LB winner
+  // Grand Final: UB winner vs LB Final winner
+
+  function bTeam(t,isWinner=false){
+    if(!t) return `<div class="bracket-team tbd"><span class="bracket-seed">?</span><span>TBD</span></div>`;
+    return `<div class="bracket-team ${isWinner?'winner':''}">
+      <span class="bracket-seed" style="color:var(--muted)">${t.seed}</span>
+      <div class="tlogo" style="background:${t.bg};color:${t.color};width:20px;height:20px;font-size:8px">${t.abbr}</div>
+      <span style="margin-left:4px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px">${t.name}</span>
+      <span class="bracket-score" style="margin-left:auto;color:var(--muted);font-size:12px">${t.pts}pts</span>
+    </div>`;
+  }
+
+  const s=(i)=>seeds[i]||null;
+
+  document.getElementById('bracketView').innerHTML=`
+    <div class="bracket-col">
+      <div class="bracket-col-title">Upper Bracket</div>
+      <div class="bracket-match">${bTeam(s(0))}${bTeam(s(1))}</div>
+    </div>
+    <div class="bracket-col">
+      <div class="bracket-col-title">Lower Bracket R1</div>
+      <div class="bracket-match">${bTeam(s(2))}${bTeam(s(5))}</div>
+      <div class="bracket-match">${bTeam(s(3))}${bTeam(s(4))}</div>
+    </div>
+    <div class="bracket-col">
+      <div class="bracket-col-title">LB Semifinal</div>
+      <div class="bracket-match">${bTeam(null)}${bTeam(null)}</div>
+      <div class="bracket-match" style="opacity:.4">${bTeam(null)}${bTeam(null)}</div>
+    </div>
+    <div class="bracket-col">
+      <div class="bracket-col-title">LB Final</div>
+      <div class="bracket-match">${bTeam(null)}${bTeam(null)}</div>
+    </div>
+    <div class="bracket-col">
+      <div class="bracket-col-title">Grand Final</div>
+      <div class="bracket-match">${bTeam(null)}${bTeam(null)}</div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════
+// MAGIC NUMBER
+// ═══════════════════════════════════════════
+function renderMagic(){
+  const st=computeStandings();
+  // Max points remaining for each team
+  const totalMatches=matchData.length;
+  const played=matchData.filter(m=>results[m.key]).length;
+
+  // Per-team remaining matches
+  const teamRemaining={};
+  TEAMS.forEach(t=>{ teamRemaining[t.id]=0; });
+  matchData.forEach(m=>{
+    if(!results[m.key]){
+      teamRemaining[m.teamA]++;
+      teamRemaining[m.teamB]++;
+    }
+  });
+
+  // 7th place current pts
+  const rank7pts = st[6]?.pts ?? 0;
+  const rank6pts = st[5]?.pts ?? 0;
+
+  document.getElementById('mnGrid').innerHTML = st.map((t,i)=>{
+    const rank=i+1;
+    const rem=teamRemaining[t.id];
+    const maxPossible=t.pts+(rem*3); // max if wins all remaining 2-0
+
+    let val, lbl, cls;
+    if(rank<=6){
+      // Already in playoff zone, but is it clinched?
+      // Magic number to clinch = how many more wins needed so 7th can't catch
+      // Simplified: pts gap vs 7th + buffer
+      const gap = t.pts - rank7pts;
+      if(gap > rank7pts + (teamRemaining[st[6]?.id||'']||0)*3 - t.pts + t.pts){
+        // complicated, use simplified approach
+      }
+      // Check if 7th can ever surpass this team
+      const max7 = rank7pts + (teamRemaining[st[6]?.id||'']||0)*3;
+      if(t.pts > max7){
+        val='✓'; lbl='Lolos Playoff'; cls='mn-qualified';
+      } else {
+        const needed = Math.max(0, max7 - t.pts + 1);
+        const winsNeeded = Math.ceil(needed/3);
+        if(winsNeeded===0){ val='✓'; lbl='Lolos Playoff'; cls='mn-qualified'; }
+        else if(winsNeeded<=2){ val=winsNeeded+'W'; lbl='kemenangan untuk aman'; cls='mn-safe'; }
+        else if(winsNeeded<=4){ val=winsNeeded+'W'; lbl='kemenangan untuk aman'; cls='mn-warn'; }
+        else { val=winsNeeded+'W'; lbl='kemenangan untuk aman'; cls='mn-danger'; }
+      }
+    } else {
+      // Not in playoff zone, need to overtake rank 6
+      const gap6=rank6pts-t.pts;
+      if(gap6<0){ val='✓'; lbl='Lolos Playoff'; cls='mn-qualified'; }
+      else {
+        const winsNeeded=Math.ceil((gap6+1)/2); // need 2pts per win to close gap
+        if(maxPossible<rank6pts){ val='✗'; lbl='Mathematically eliminated'; cls='mn-danger'; }
+        else if(winsNeeded>rem){ val='✗'; lbl='Tidak bisa lolos'; cls='mn-danger'; }
+        else { val=winsNeeded+'W'; lbl='kemenangan untuk masuk playoff'; cls='mn-warn'; }
+      }
+    }
+
+    return `<div class="mn-card">
+      <div class="mn-team">
+        <div class="mn-logo" style="background:${t.bg};color:${t.color}">${t.abbr}</div>
+        <span class="mn-name">${t.name}</span>
+        <span style="margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--muted)">Rank ${rank}</span>
+      </div>
+      <div class="mn-val ${cls}">${val}</div>
+      <div class="mn-lbl">${lbl}</div>
+      <div style="margin-top:6px;font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--muted)">${t.pts} pts · ${rem} match tersisa</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════
+function openReset(){ document.getElementById('resetOverlay').classList.add('open'); }
+function closeReset(){ document.getElementById('resetOverlay').classList.remove('open'); }
+document.getElementById('resetOverlay').addEventListener('click',function(e){if(e.target===this)closeReset();});
+
+// ═══════════════════════════════════════════
+// SCROLL TOP
+// ═══════════════════════════════════════════
+window.addEventListener('scroll',()=>{
+  document.getElementById('stbtn').classList.toggle('vis',window.scrollY>250);
+});
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+buildMatchData();
+load();
+initH2H();
+initHistoryFilter();
+renderAll();
+</script>
+</body>
+</html>
